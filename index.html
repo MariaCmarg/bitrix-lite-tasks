@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitrix-Lite | Gestão de Projetos</title>
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/kanban.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <section id="tela-login" class="login-container">
+    <div class="login-box">
+      <span class="logo-badge">B24</span>
+      <h2>Bitrix-Lite Equipe</h2>
+      <p>Entre para acessar o quadro compartilhado</p>
+      <form id="form-login">
+        <input type="email" id="login-email" placeholder="Seu e-mail" required />
+        <input type="password" id="login-senha" placeholder="Sua senha" required />
+        <button type="submit" class="btn-primary">Entrar no Sistema</button>
+      </form>
+      <small id="login-erro" class="erro-msg"></small>
+    </div>
+  </section>
+  <div id="sistema-principal" class="hidden">
+    <header class="topbar">
+      <div class="brand"><span class="logo-badge">B24</span><h1>Bitrix-Lite <span>Tarefas & Projetos</span></h1></div>
+      <div class="topbar-actions">
+        <span id="usuario-logado" class="user-badge"></span>
+        <button id="btn-nova-tarefa" class="btn-primary">+ Nova Tarefa</button>
+        <button id="btn-sair" class="btn-secondary">Sair</button>
+      </div>
+    </header>
+    <section id="painel-form" class="form-panel hidden">
+      <form id="form-tarefa">
+        <input type="text" id="titulo" placeholder="Nome da tarefa..." required />
+        <select id="responsavel" required>
+          <option value="Maria Clara">Responsável: Maria Clara</option>
+          <option value="César">Responsável: César</option>
+        </select>
+        <input type="date" id="prazo" required />
+        <select id="prioridade">
+          <option value="baixa">Prioridade Baixa</option>
+          <option value="media" selected>Prioridade Média</option>
+          <option value="alta">Prioridade Alta</option>
+        </select>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Salvar na Nuvem</button>
+          <button type="button" id="btn-cancelar" class="btn-secondary">Cancelar</button>
+        </div>
+      </form>
+    </section>
+    <main class="kanban-board">
+      <section class="kanban-col" data-status="todo">
+        <header class="col-header todo"><h2>A Fazer</h2><span class="badge-count" id="count-todo">0</span></header>
+        <div class="task-list" id="list-todo"></div>
+      </section>
+      <section class="kanban-col" data-status="doing">
+        <header class="col-header doing"><h2>Em Andamento</h2><span class="badge-count" id="count-doing">0</span></header>
+        <div class="task-list" id="list-doing"></div>
+      </section>
+      <section class="kanban-col" data-status="done">
+        <header class="col-header done"><h2>Concluído</h2><span class="badge-count" id="count-done">0</span></header>
+        <div class="task-list" id="list-done"></div>
+      </section>
+    </main>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-service.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
