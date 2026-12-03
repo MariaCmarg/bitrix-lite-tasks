@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bitrix-Lite | Quadro Kanban</title>
+  <style>
+    :root {
+      --bg-page: #eef2f4;
+      --bg-surface: #ffffff;
+      --bg-column: #e6eaef;
+      --primary: #2fc6f6;
+      --primary-dark: #15a8d8;
+      --doing: #ffa900;
+      --done: #9dcf00;
+      --danger: #f64e60;
+      --text-main: #2b3445;
+      --text-muted: #6c788b;
+      --border: #dfe1e6;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--bg-surface);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .brand h1 span {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .filter-input,
+    .filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.875rem;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+      outline: 2px solid rgba(47, 198, 246, 0.35);
+      border-color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #dfe1e6;
+      color: var(--text-main);
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: #cfd3da;
+    }
+
+    /* Kanban Board */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(280px, 1fr));
+      gap: 20px;
+      padding: 24px;
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .kanban-board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kanban-col {
+      background: var(--bg-column);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 72vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .kanban-col.drag-over {
+      background: #dce8f2;
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background: var(--bg-surface);
+      border-left: 4px solid #ccc;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .col-header.todo { border-left-color: var(--primary); }
+    .col-header.doing { border-left-color: var(--doing); }
+    .col-header.done { border-left-color: var(--done); }
+
+    .col-header h2 {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .badge-count {
+      background: var(--bg-page);
+      color: var(--text-main);
+      padding: 2px 9px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 28px 12px;
+      border: 1.5px dashed #c7ced8;
+      border-radius: 6px;
+    }
+
+    /* Task Card */
+    .task-card {
+      background: var(--bg-surface);
+      padding: 14px;
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+      cursor: grab;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      border: 1px solid transparent;
+    }
+
+    .task-card:hover {
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+      border-color: #d5dce4;
+    }
+
+    .task-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+      cursor: grabbing;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .tag.alta { background: #ffe2e5; color: #f64e60; }
+    .tag.media { background: #fff4de; color: #e09100; }
+    .tag.baixa { background: #e1f0ff; color: #2b85e4; }
+
+    .task-date {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .task-date.overdue {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .task-title {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .task-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .task-assignee {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e6f7fd;
+      color: var(--primary-dark);
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f3f6;
+    }
+
+    .move-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .icon-buttons {
+      display: flex;
+      gap: 4px;
+    }
+
+    .card-actions button {
+      font-size: 0.75rem;
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      background: #f8f9fa;
+      color: var(--text-main);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .card-actions button:hover {
+      background: #ebedf0;
+    }
+
+    .card-actions button.btn-delete:hover {
+      background: #ffe2e5;
+      border-color: #f8b4bc;
+      color: var(--danger);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      padding: 22px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      font-size: 1.25rem;
+      line-height: 1;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .form-field textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo-badge">B24</span>
+      <h1>Bitrix-Lite <span>Quadro Kanban</span></h1>
+    </div>
+
+    <div class="topbar-controls">
+      <input
+        type="search"
+        id="filtro-busca"
+        class="filter-input"
+        placeholder="Buscar tarefa..."
+        aria-label="Buscar tarefa"
+      />
+      <select id="filtro-prioridade" class="filter-select" aria-label="Filtrar por prioridade">
+        <option value="todas">Todas prioridades</option>
+        <option value="alta">Prioridade Alta</option>
+        <option value="media">Prioridade Média</option>
+        <option value="baixa">Prioridade Baixa</option>
+      </select>
+      <select id="filtro-responsavel" class="filter-select" aria-label="Filtrar por responsável">
+        <option value="todos">Todos responsáveis</option>
+        <option value="Maria Clara">Maria Clara</option>
+        <option value="César">César</option>
+        <option value="Equipe">Equipe</option>
+      </select>
+      <button id="btn-nova-tarefa" class="btn-primary">+ Nova Tarefa</button>
+    </div>
+  </header>
+
+  <main class="kanban-board">
+    <section class="kanban-col" data-status="todo">
+      <header class="col-header todo">
+        <h2>A Fazer</h2>
+        <span class="badge-count" id="count-todo">0</span>
+      </header>
+      <div class="task-list" id="list-todo"></div>
+    </section>
+
+    <section class="kanban-col" data-status="doing">
+      <header class="col-header doing">
+        <h2>Em Andamento</h2>
+        <span class="badge-count" id="count-doing">0</span>
+      </header>
+      <div class="task-list" id="list-doing"></div>
+    </section>
+
+    <section class="kanban-col" data-status="done">
+      <header class="col-header done">
+        <h2>Concluído</h2>
+        <span class="badge-count" id="count-done">0</span>
+      </header>
+      <div class="task-list" id="list-done"></div>
+    </section>
+  </main>
+
+  <div id="modal-tarefa" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-titulo">Nova Tarefa</h2>
+        <button type="button" id="btn-fechar-modal" class="btn-close" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="form-tarefa" class="form-grid">
+        <input type="hidden" id="tarefa-id" />
+
+        <div class="form-field">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" placeholder="Ex: Revisar layout da home" required />
+        </div>
+
+        <div class="form-field">
+          <label for="descricao">Descrição (opcional)</label>
+          <textarea id="descricao" placeholder="Detalhes da tarefa..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="responsavel">Responsável</label>
+            <select id="responsavel" required>
+              <option value="Maria Clara">Maria Clara</option>
+              <option value="César">César</option>
+              <option value="Equipe">Equipe</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="prazo">Prazo</label>
+            <input type="date" id="prazo" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade">
+              <option value="baixa">Baixa</option>
+              <option value="media" selected>Média</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="status">Coluna</label>
+            <select id="status">
+              <option value="todo">A Fazer</option>
+              <option value="doing">Em Andamento</option>
+              <option value="done">Concluído</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancelar" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Tarefa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "bitrix_lite_kanban_tasks_v1";
+
+    const DEFAULT_TASKS = [
+      {
+        id: "t-1",
+        titulo: "Definir escopo da sprint",
+        descricao: "Alinhar prioridades da semana com o time.",
+        responsavel: "Maria Clara",
+        prazo: getOffsetDate(2),
+        prioridade: "alta",
+        status: "todo"
+      },
+      {
+        id: "t-2",
+        titulo: "Criar protótipo do painel",
+        descricao: "Ajustar cartões e espaçamento das colunas.",
+        responsavel: "César",
+        prazo: getOffsetDate(4),
+        prioridade: "media",
+        status: "doing"
+      },
+      {
+        id: "t-3",
+        titulo: "Configurar repositório do projeto",
+        descricao: "Estrutura inicial de pastas e README.",
+        responsavel: "Equipe",
+        prazo: getOffsetDate(-1),
+        prioridade: "baixa",
+        status: "done"
+      }
+    ];
+
+    function getOffsetDate(days) {
+      const date = new Date();
+      date.setDate(date.getDate() + days);
+      return date.toISOString().split("T")[0];
+    }
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          saveTasks(DEFAULT_TASKS);
+          return [...DEFAULT_TASKS];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_TASKS];
+      } catch {
+        return [...DEFAULT_TASKS];
+      }
+    }
+
+    function saveTasks(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    let tasks = loadTasks();
+    let draggedTaskId = null;
+
+    const modal = document.getElementById("modal-tarefa");
+    const modalTitle = document.getElementById("modal-titulo");
+    const formTarefa = document.getElementById("form-tarefa");
+    const inputId = document.getElementById("tarefa-id");
+    const inputTitulo = document.getElementById("titulo");
+    const inputDescricao = document.getElementById("descricao");
+    const inputResponsavel = document.getElementById("responsavel");
+    const inputPrazo = document.getElementById("prazo");
+    const inputPrioridade = document.getElementById("prioridade");
+    const inputStatus = document.getElementById("status");
+
+    const filtroBusca = document.getElementById("filtro-busca");
+    const filtroPrioridade = document.getElementById("filtro-prioridade");
+    const filtroResponsavel = document.getElementById("filtro-responsavel");
+
+    function openModal(task = null) {
+      if (task) {
+        modalTitle.textContent = "Editar Tarefa";
+        inputId.value = task.id;
+        inputTitulo.value = task.titulo;
+        inputDescricao.value = task.descricao || "";
+        inputResponsavel.value = task.responsavel;
+        inputPrazo.value = task.prazo;
+        inputPrioridade.value = task.prioridade;
+        inputStatus.value = task.status;
+      } else {
+        modalTitle.textContent = "Nova Tarefa";
+        formTarefa.reset();
+        inputId.value = "";
+        inputPrazo.value = getOffsetDate(3);
+        inputPrioridade.value = "media";
+        inputStatus.value = "todo";
+      }
+      modal.classList.remove("hidden");
+      inputTitulo.focus();
+    }
+
+    function closeModal() {
+      modal.classList.add("hidden");
+      formTarefa.reset();
+      inputId.value = "";
+    }
+
+    function formatDateBR(isoDate) {
+      if (!isoDate) return "";
+      const [year, month, day] = isoDate.split("-");
+      return `${day}/${month}/${year}`;
+    }
+
+    function isOverdue(isoDate, status) {
+      if (!isoDate || status === "done") return false;
+      const today = new Date().toISOString().split("T")[0];
+      return isoDate < today;
+    }
+
+    function getInitials(name) {
+      return name
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0].toUpperCase())
+        .join("");
+    }
+
+    function moveTask(id, newStatus) {
+      tasks = tasks.map((task) => (task.id === id ? { ...task, status: newStatus } : task));
+      saveTasks(tasks);
+      renderBoard();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter((task) => task.id !== id);
+      saveTasks(tasks);
+      renderBoard();
+    }
+
+    function createCardElement(task) {
+      const card = document.createElement("article");
+      card.className = "task-card";
+      card.draggable = true;
+      card.dataset.id = task.id;
+
+      card.addEventListener("dragstart", () => {
+        draggedTaskId = task.id;
+        card.classList.add("dragging");
+      });
+
+      card.addEventListener("dragend", () => {
+        draggedTaskId = null;
+        card.classList.remove("dragging");
+        document.querySelectorAll(".kanban-col").forEach((col) => col.classList.remove("drag-over"));
+      });
+
+      const top = document.createElement("div");
+      top.className = "task-top";
+
+      const tag = document.createElement("span");
+      tag.className = `tag ${task.prioridade}`;
+      tag.textContent = task.prioridade;
+
+      const dateSpan = document.createElement("span");
+      const overdue = isOverdue(task.prazo, task.status);
+      dateSpan.className = `task-date${overdue ? " overdue" : ""}`;
+      dateSpan.textContent = `${overdue ? "Atrasado: " : ""}${formatDateBR(task.prazo)}`;
+
+      top.append(tag, dateSpan);
+
+      const title = document.createElement("h3");
+      title.className = "task-title";
+      title.textContent = task.titulo;
+
+      card.append(top, title);
+
+      if (task.descricao) {
+        const desc = document.createElement("p");
+        desc.className = "task-desc";
+        desc.textContent = task.descricao;
+        card.appendChild(desc);
+      }
+
+      const assignee = document.createElement("div");
+      assignee.className = "task-assignee";
+
+      const avatar = document.createElement("span");
+      avatar.className = "avatar";
+      avatar.textContent = getInitials(task.responsavel);
+
+      const assigneeName = document.createElement("span");
+      assigneeName.textContent = task.responsavel;
+
+      assignee.append(avatar, assigneeName);
+      card.appendChild(assignee);
+
+      const actions = document.createElement("div");
+      actions.className = "card-actions";
+
+      const moveGroup = document.createElement("div");
+      moveGroup.className = "move-buttons";
+
+      if (task.status !== "todo") {
+        const btnTodo = document.createElement("button");
+        btnTodo.type = "button";
+        btnTodo.textContent = "A Fazer";
+        btnTodo.addEventListener("click", () => moveTask(task.id, "todo"));
+        moveGroup.appendChild(btnTodo);
+      }
+      if (task.status !== "doing") {
+        const btnDoing = document.createElement("button");
+        btnDoing.type = "button";
+        btnDoing.textContent = "Andamento";
+        btnDoing.addEventListener("click", () => moveTask(task.id, "doing"));
+        moveGroup.appendChild(btnDoing);
+      }
+      if (task.status !== "done") {
+        const btnDone = document.createElement("button");
+        btnDone.type = "button";
+        btnDone.textContent = "Concluir";
+        btnDone.addEventListener("click", () => moveTask(task.id, "done"));
+        moveGroup.appendChild(btnDone);
+      }
+
+      const iconGroup = document.createElement("div");
+      iconGroup.className = "icon-buttons";
+
+      const btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.textContent = "Editar";
+      btnEdit.addEventListener("click", () => openModal(task));
+
+      const btnDelete = document.createElement("button");
+      btnDelete.type = "button";
+      btnDelete.className = "btn-delete";
+      btnDelete.textContent = "Excluir";
+      btnDelete.addEventListener("click", () => deleteTask(task.id));
+
+      iconGroup.append(btnEdit, btnDelete);
+      actions.append(moveGroup, iconGroup);
+      card.appendChild(actions);
+
+      return card;
+    }
+
+    function getFilteredTasks() {
+      const term = filtroBusca.value.trim().toLowerCase();
+      const priority = filtroPrioridade.value;
+      const assignee = filtroResponsavel.value;
+
+      return tasks.filter((task) => {
+        const matchesTerm =
+          !term ||
+          task.titulo.toLowerCase().includes(term) ||
+          (task.descricao && task.descricao.toLowerCase().includes(term));
+        const matchesPriority = priority === "todas" || task.prioridade === priority;
+        const matchesAssignee = assignee === "todos" || task.responsavel === assignee;
+        return matchesTerm && matchesPriority && matchesAssignee;
+      });
+    }
+
+    function renderBoard() {
+      const visibleTasks = getFilteredTasks();
+
+      ["todo", "doing", "done"].forEach((status) => {
+        const listEl = document.getElementById(`list-${status}`);
+        const countEl = document.getElementById(`count-${status}`);
+        const colTasks = visibleTasks.filter((t) => t.status === status);
+
+        countEl.textContent = colTasks.length;
+        listEl.innerHTML = "";
+
+        if (colTasks.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "Nenhuma tarefa nesta coluna";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        colTasks.forEach((task) => {
+          listEl.appendChild(createCardElement(task));
+        });
+      });
+    }
+
+    document.querySelectorAll(".kanban-col").forEach((col) => {
+      col.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        col.classList.add("drag-over");
+      });
+
+      col.addEventListener("dragleave", (e) => {
+        if (!col.contains(e.relatedTarget)) {
+          col.classList.remove("drag-over");
+        }
+      });
+
+      col.addEventListener("drop", (e) => {
+        e.preventDefault();
+        col.classList.remove("drag-over");
+        if (draggedTaskId) {
+          moveTask(draggedTaskId, col.dataset.status);
+          draggedTaskId = null;
+        }
+      });
+    });
+
+    document.getElementById("btn-nova-tarefa").addEventListener("click", () => openModal());
+    document.getElementById("btn-cancelar").addEventListener("click", closeModal);
+    document.getElementById("btn-fechar-modal").addEventListener("click", closeModal);
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+
+    formTarefa.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const existingId = inputId.value;
+      const payload = {
+        titulo: inputTitulo.value.trim(),
+        descricao: inputDescricao.value.trim(),
+        responsavel: inputResponsavel.value,
+        prazo: inputPrazo.value,
+        prioridade: inputPrioridade.value,
+        status: inputStatus.value
+      };
+
+      if (!payload.titulo) return;
+
+      if (existingId) {
+        tasks = tasks.map((task) => (task.id === existingId ? { ...task, ...payload } : task));
+      } else {
+        tasks.push({
+          id: `t-${Date.now()}`,
+          ...payload
+        });
+      }
+
+      saveTasks(tasks);
+      closeModal();
+      renderBoard();
+    });
+
+    [filtroBusca, filtroPrioridade, filtroResponsavel].forEach((el) => {
+      el.addEventListener("input", renderBoard);
+      el.addEventListener("change", renderBoard);
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>
