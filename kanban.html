@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -6,7 +6,7 @@
   <title>Bitrix-Lite | Quadro Kanban</title>
   <style>
     :root {
-      --bg-page: #eef2f4;
+      --bg-page: #dbe4ee;
       --bg-surface: #ffffff;
       --bg-column: #e6eaef;
       --primary: #2fc6f6;
@@ -458,13 +458,13 @@
       <select id="filtro-prioridade" class="filter-select" aria-label="Filtrar por prioridade">
         <option value="todas">Todas prioridades</option>
         <option value="alta">Prioridade Alta</option>
-        <option value="media">Prioridade Média</option>
+        <option value="media">Prioridade MÃ©dia</option>
         <option value="baixa">Prioridade Baixa</option>
       </select>
-      <select id="filtro-responsavel" class="filter-select" aria-label="Filtrar por responsável">
-        <option value="todos">Todos responsáveis</option>
+      <select id="filtro-responsavel" class="filter-select" aria-label="Filtrar por responsÃ¡vel">
+        <option value="todos">Todos responsÃ¡veis</option>
         <option value="Maria Clara">Maria Clara</option>
-        <option value="César">César</option>
+        <option value="CÃ©sar">CÃ©sar</option>
         <option value="Equipe">Equipe</option>
       </select>
       <button id="btn-nova-tarefa" class="btn-primary">+ Nova Tarefa</button>
@@ -490,7 +490,7 @@
 
     <section class="kanban-col" data-status="done">
       <header class="col-header done">
-        <h2>Concluído</h2>
+        <h2>ConcluÃ­do</h2>
         <span class="badge-count" id="count-done">0</span>
       </header>
       <div class="task-list" id="list-done"></div>
@@ -507,21 +507,21 @@
         <input type="hidden" id="tarefa-id" />
 
         <div class="form-field">
-          <label for="titulo">Título</label>
+          <label for="titulo">TÃ­tulo</label>
           <input type="text" id="titulo" placeholder="Ex: Revisar layout da home" required />
         </div>
 
         <div class="form-field">
-          <label for="descricao">Descrição (opcional)</label>
+          <label for="descricao">DescriÃ§Ã£o (opcional)</label>
           <textarea id="descricao" placeholder="Detalhes da tarefa..."></textarea>
         </div>
 
         <div class="form-row">
           <div class="form-field">
-            <label for="responsavel">Responsável</label>
+            <label for="responsavel">ResponsÃ¡vel</label>
             <select id="responsavel" required>
               <option value="Maria Clara">Maria Clara</option>
-              <option value="César">César</option>
+              <option value="CÃ©sar">CÃ©sar</option>
               <option value="Equipe">Equipe</option>
             </select>
           </div>
@@ -537,7 +537,7 @@
             <label for="prioridade">Prioridade</label>
             <select id="prioridade">
               <option value="baixa">Baixa</option>
-              <option value="media" selected>Média</option>
+              <option value="media" selected>MÃ©dia</option>
               <option value="alta">Alta</option>
             </select>
           </div>
@@ -547,7 +547,7 @@
             <select id="status">
               <option value="todo">A Fazer</option>
               <option value="doing">Em Andamento</option>
-              <option value="done">Concluído</option>
+              <option value="done">ConcluÃ­do</option>
             </select>
           </div>
         </div>
@@ -575,16 +575,16 @@
       },
       {
         id: "t-2",
-        titulo: "Criar protótipo do painel",
-        descricao: "Ajustar cartões e espaçamento das colunas.",
-        responsavel: "César",
+        titulo: "Criar protÃ³tipo do painel",
+        descricao: "Ajustar cartÃµes e espaÃ§amento das colunas.",
+        responsavel: "CÃ©sar",
         prazo: getOffsetDate(4),
         prioridade: "media",
         status: "doing"
       },
       {
         id: "t-3",
-        titulo: "Configurar repositório do projeto",
+        titulo: "Configurar repositÃ³rio do projeto",
         descricao: "Estrutura inicial de pastas e README.",
         responsavel: "Equipe",
         prazo: getOffsetDate(-1),
