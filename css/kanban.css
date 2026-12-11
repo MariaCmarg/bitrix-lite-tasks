@@ -1,18 +1,244 @@
-.kanban-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; padding: 24px; max-width: 1300px; margin: 0 auto; }
-.kanban-col { background: #ebecf0; border-radius: 8px; padding: 12px; min-height: 70vh; }
-.col-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; border-radius: 6px; margin-bottom: 12px; background: #fff; border-left: 4px solid #ccc; }
-.col-header.todo { border-left-color: #2fc6f6; }
-.col-header.doing { border-left-color: #ffa900; }
-.col-header.done { border-left-color: #9dcf00; }
-.col-header h2 { font-size: 0.95rem; }
-.badge-count { background: #eef2f4; padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
-.task-list { display: flex; flex-direction: column; gap: 10px; }
-.task-card { background: #fff; padding: 12px; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
-.task-card h3 { font-size: 0.95rem; margin-bottom: 8px; }
-.task-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 10px; }
-.tag { padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; text-transform: uppercase; }
+/* ==========================================================================
+   Bitrix-Lite · kanban.css
+   Quadro, colunas, cartões de tarefa, tags e estados de arraste.
+   ========================================================================== */
+
+/* ---------- Quadro ---------- */
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(280px, 1fr));
+  gap: 20px;
+  padding: 24px;
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+  align-items: start;
+}
+
+/* ---------- Colunas ---------- */
+.kanban-col {
+  background: var(--bg-column);
+  border-radius: var(--radius);
+  padding: 12px;
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.kanban-col.drag-over {
+  background: #dce8f2;
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.col-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+  background: var(--bg-surface);
+  border-left: 4px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.col-header.todo { border-left-color: var(--todo); }
+.col-header.doing { border-left-color: var(--doing); }
+.col-header.done { border-left-color: var(--done); }
+
+.col-header h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.badge-count {
+  background: var(--bg-page);
+  color: var(--text-main);
+  padding: 2px 9px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Com filtros ativos o contador mostra visíveis/total. */
+.badge-count.is-filtered {
+  background: var(--primary);
+  color: #fff;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.empty-state {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 28px 12px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 6px;
+}
+
+/* ---------- Cartão ---------- */
+.task-card {
+  background: var(--bg-surface);
+  padding: 14px;
+  border-radius: 6px;
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+  border: 1px solid transparent;
+}
+
+.task-card:hover {
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+  border-color: #d5dce4;
+}
+
+.task-card.dragging {
+  opacity: 0.45;
+  transform: scale(0.98);
+  cursor: grabbing;
+}
+
+.task-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* Alias histórico usado por renders antigos. */
+.task-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.tag {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
 .tag.alta { background: #ffe2e5; color: #f64e60; }
-.tag.media { background: #fff4de; color: #ffa800; }
-.tag.baixa { background: #e1f0ff; color: #3699ff; }
-.card-actions { display: flex; justify-content: space-between; gap: 6px; }
-.card-actions button { font-size: 0.75rem; padding: 4px 8px; border: 1px solid var(--border); background: #f8f9fa; border-radius: 4px; cursor: pointer; }
+.tag.media { background: #fff4de; color: #e09100; }
+.tag.baixa { background: #e1f0ff; color: #2b85e4; }
+
+.task-date {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.task-date.overdue {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.task-title {
+  font-size: 0.96rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.task-desc {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.task-assignee {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e6f7fd;
+  color: var(--primary-dark);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ---------- Ações do cartão ---------- */
+.card-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f3f6;
+}
+
+.move-buttons,
+.icon-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.card-actions button {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.card-actions button:hover {
+  background: var(--bg-hover);
+}
+
+.card-actions button.btn-delete:hover {
+  background: #ffe2e5;
+  border-color: #f8b4bc;
+  color: var(--danger);
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 960px) {
+  .kanban-board {
+    grid-template-columns: 1fr;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .kanban-col {
+    min-height: auto;
+  }
+}

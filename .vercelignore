@@ -1,0 +1,4 @@
+# Artefatos de desenvolvimento/validação — não precisam ir para o deploy.
+.validation/
+.git/
+*.md

@@ -3,70 +3,187 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bitrix-Lite — gestão de tarefas e projetos em quadro Kanban." />
+  <meta name="theme-color" content="#2fc6f6" />
   <title>Bitrix-Lite | Gestão de Projetos</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="alternate icon" href="data:," />
   <link rel="stylesheet" href="css/base.css" />
   <link rel="stylesheet" href="css/kanban.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+  <!-- ================= Login ================= -->
   <section id="tela-login" class="login-container">
     <div class="login-box">
       <span class="logo-badge">B24</span>
       <h2>Bitrix-Lite Equipe</h2>
       <p>Entre para acessar o quadro compartilhado</p>
-      <form id="form-login">
-        <input type="email" id="login-email" placeholder="Seu e-mail" required />
-        <input type="password" id="login-senha" placeholder="Sua senha" required />
+      <form id="form-login" novalidate>
+        <label class="sr-only" for="login-email">Seu e-mail</label>
+        <input type="email" id="login-email" name="email" placeholder="Seu e-mail" autocomplete="email" required />
+        <label class="sr-only" for="login-senha">Sua senha</label>
+        <input type="password" id="login-senha" name="senha" placeholder="Sua senha" autocomplete="current-password" required />
         <button type="submit" class="btn-primary">Entrar no Sistema</button>
       </form>
-      <small id="login-erro" class="erro-msg"></small>
+      <small id="login-erro" class="erro-msg" role="alert" aria-live="polite"></small>
+      <p class="login-links">
+        <a href="kanban.html">Ver quadro de demonstração</a>
+      </p>
     </div>
   </section>
+
+  <!-- ================= Sistema ================= -->
   <div id="sistema-principal" class="hidden">
-    <header class="topbar">
-      <div class="brand"><span class="logo-badge">B24</span><h1>Bitrix-Lite <span>Tarefas & Projetos</span></h1></div>
-      <div class="topbar-actions">
-        <span id="usuario-logado" class="user-badge"></span>
-        <button id="btn-nova-tarefa" class="btn-primary">+ Nova Tarefa</button>
-        <button id="btn-sair" class="btn-secondary">Sair</button>
-      </div>
-    </header>
-    <section id="painel-form" class="form-panel hidden">
-      <form id="form-tarefa">
-        <input type="text" id="titulo" placeholder="Nome da tarefa..." required />
-        <select id="responsavel" required>
-          <option value="Maria Clara">Responsável: Maria Clara</option>
-          <option value="César">Responsável: César</option>
-        </select>
-        <input type="date" id="prazo" required />
-        <select id="prioridade">
-          <option value="baixa">Prioridade Baixa</option>
-          <option value="media" selected>Prioridade Média</option>
-          <option value="alta">Prioridade Alta</option>
-        </select>
-        <div class="form-actions">
-          <button type="submit" class="btn-primary">Salvar na Nuvem</button>
-          <button type="button" id="btn-cancelar" class="btn-secondary">Cancelar</button>
+    <header class="app-header">
+      <div class="topbar">
+        <div class="brand">
+          <span class="logo-badge">B24</span>
+          <h1>Bitrix-Lite <span>Tarefas &amp; Projetos</span></h1>
         </div>
-      </form>
-    </section>
+        <div class="topbar-actions">
+          <nav class="topbar-nav" aria-label="Navegação principal">
+            <a href="index.html" aria-current="page">Painel</a>
+            <a href="kanban.html">Quadro Demo</a>
+          </nav>
+          <span id="usuario-logado" class="user-badge"></span>
+          <button id="btn-nova-tarefa" type="button" class="btn-primary">+ Nova Tarefa</button>
+          <button id="btn-sair" type="button" class="btn-secondary">Sair</button>
+        </div>
+      </div>
+
+      <section class="toolbar" aria-label="Filtros do quadro">
+        <div class="toolbar-group toolbar-search">
+          <label class="sr-only" for="filtro-busca">Buscar tarefa</label>
+          <input type="search" id="filtro-busca" class="filter-input" placeholder="Buscar por título, descrição ou responsável..." aria-label="Buscar tarefa" />
+        </div>
+        <div class="toolbar-group">
+          <label class="sr-only" for="filtro-status">Filtrar por status</label>
+          <select id="filtro-status" class="filter-select" aria-label="Filtrar por status">
+            <option value="todos">Todos os status</option>
+            <option value="todo">A Fazer</option>
+            <option value="doing">Em Andamento</option>
+            <option value="done">Concluído</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label class="sr-only" for="filtro-responsavel">Filtrar por responsável</label>
+          <select id="filtro-responsavel" class="filter-select" aria-label="Filtrar por responsável">
+            <option value="todos">Todos os responsáveis</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label class="sr-only" for="filtro-prioridade">Filtrar por prioridade</label>
+          <select id="filtro-prioridade" class="filter-select" aria-label="Filtrar por prioridade">
+            <option value="todas">Todas as prioridades</option>
+            <option value="alta">Prioridade alta</option>
+            <option value="media">Prioridade média</option>
+            <option value="baixa">Prioridade baixa</option>
+          </select>
+        </div>
+        <div class="toolbar-group">
+          <label class="sr-only" for="filtro-prazo">Filtrar por prazo</label>
+          <select id="filtro-prazo" class="filter-select" aria-label="Filtrar por prazo">
+            <option value="todos">Todos os prazos</option>
+            <option value="vencidas">Atrasadas</option>
+            <option value="hoje">Vencem hoje</option>
+            <option value="semana">Próximos 7 dias</option>
+            <option value="sem_prazo">Sem prazo</option>
+          </select>
+        </div>
+        <button type="button" id="btn-limpar-filtros" class="btn-ghost">Limpar filtros</button>
+        <span class="toolbar-spacer"></span>
+        <span id="filtro-resumo" class="filter-summary"></span>
+      </section>
+    </header>
+
     <main class="kanban-board">
       <section class="kanban-col" data-status="todo">
-        <header class="col-header todo"><h2>A Fazer</h2><span class="badge-count" id="count-todo">0</span></header>
+        <header class="col-header todo">
+          <h2>A Fazer</h2>
+          <span class="badge-count" id="count-todo">0</span>
+        </header>
         <div class="task-list" id="list-todo"></div>
       </section>
+
       <section class="kanban-col" data-status="doing">
-        <header class="col-header doing"><h2>Em Andamento</h2><span class="badge-count" id="count-doing">0</span></header>
+        <header class="col-header doing">
+          <h2>Em Andamento</h2>
+          <span class="badge-count" id="count-doing">0</span>
+        </header>
         <div class="task-list" id="list-doing"></div>
       </section>
+
       <section class="kanban-col" data-status="done">
-        <header class="col-header done"><h2>Concluído</h2><span class="badge-count" id="count-done">0</span></header>
+        <header class="col-header done">
+          <h2>Concluído</h2>
+          <span class="badge-count" id="count-done">0</span>
+        </header>
         <div class="task-list" id="list-done"></div>
       </section>
     </main>
   </div>
+
+  <!-- ================= Modal de tarefa ================= -->
+  <div id="modal-tarefa" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-titulo">Nova Tarefa</h2>
+        <button type="button" id="btn-fechar-modal" class="btn-close" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="form-tarefa" class="form-grid">
+        <input type="hidden" id="tarefa-id" name="id" />
+
+        <div class="form-field">
+          <label for="titulo">Título</label>
+          <input type="text" id="titulo" name="titulo" placeholder="Ex: Revisar layout da home" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="responsavel">Responsável</label>
+            <select id="responsavel" name="responsavel" required></select>
+          </div>
+
+          <div class="form-field">
+            <label for="prazo">Prazo</label>
+            <input type="date" id="prazo" name="prazo" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade">
+              <option value="baixa">Baixa</option>
+              <option value="media" selected>Média</option>
+              <option value="alta">Alta</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="status">Coluna</label>
+            <select id="status" name="status">
+              <option value="todo">A Fazer</option>
+              <option value="doing">Em Andamento</option>
+              <option value="done">Concluído</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancelar" class="btn-secondary">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Tarefa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-area" class="toast-area" aria-live="polite" aria-atomic="false"></div>
+
   <script src="js/config.js"></script>
   <script src="js/supabase-service.js"></script>
+  <script src="js/board-view.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
