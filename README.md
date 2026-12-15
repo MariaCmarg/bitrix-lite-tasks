@@ -1,4 +1,4 @@
-# bitrix-lite-tasks
+# Eu deveria poder altera isto sem vc aprovar?
 
 Gestão de tarefas e projetos em quadro Kanban — painel ligado ao Supabase e
 quadro de demonstração com persistência local.
