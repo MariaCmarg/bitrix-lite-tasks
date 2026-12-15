@@ -1,4 +1,4 @@
-# Eu deveria poder altera isto sem vc aprovar?
+# README PROJETO?
 
 Gestão de tarefas e projetos em quadro Kanban — painel ligado ao Supabase e
 quadro de demonstração com persistência local.
