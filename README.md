@@ -1,4 +1,4 @@
-# Eu deveria poder altera isto sem vc aprovar?
+# alteracao de 16/12
 
 Gestão de tarefas e projetos em quadro Kanban — painel ligado ao Supabase e
 quadro de demonstração com persistência local.
